@@ -1,5 +1,5 @@
 import os
-from app.config import KNOWLEDGE_BASE_DIR
+from app.config import DEBUG_MODE, KNOWLEDGE_BASE_DIR
 
 def load_documents(directory=KNOWLEDGE_BASE_DIR):
     """
@@ -13,7 +13,11 @@ def load_documents(directory=KNOWLEDGE_BASE_DIR):
         print(f"[Document Loader] Warning: Directory {directory} does not exist.")
         return documents
 
-    for filename in sorted(os.listdir(directory)):
+    filenames = sorted(os.listdir(directory))
+    if DEBUG_MODE:
+        print(f"[Documents] Scanning {len(filenames)} entries in '{directory}'.")
+
+    for filename in filenames:
         if filename.endswith(".md"):
             filepath = os.path.join(directory, filename)
             try:
@@ -26,5 +30,14 @@ def load_documents(directory=KNOWLEDGE_BASE_DIR):
                 })
             except Exception as e:
                 print(f"[Document Loader] Error loading {filename}: {e}")
-                
+
+    if DEBUG_MODE:
+        skipped_markdown = [
+            filename for filename in filenames
+            if filename.lower().endswith(".md") and not filename.endswith(".md")
+        ]
+        print(f"[Documents] Loaded {len(documents)} Markdown documents.")
+        if skipped_markdown:
+            print(f"[Documents] Markdown-looking files skipped: {skipped_markdown}")
+
     return documents

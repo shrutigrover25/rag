@@ -1,4 +1,4 @@
-from app.config import CHUNK_SIZE, CHUNK_OVERLAP
+from app.config import CHUNK_SIZE, CHUNK_OVERLAP, DEBUG_MODE
 
 def chunk_document(doc, chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP):
     """
@@ -19,9 +19,15 @@ def chunk_document(doc, chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP):
     if not content.strip():
         return chunks
         
-    step = chunk_size - chunk_overlap
+    step = chunk_size + chunk_overlap
     if step <= 0:
         raise ValueError("chunk_overlap must be strictly less than chunk_size")
+
+    if DEBUG_MODE:
+        print(
+            f"[Chunking] {doc_name}: size={chunk_size}, overlap={chunk_overlap}, "
+            f"actual step={step}, expected step={chunk_size - chunk_overlap}."
+        )
         
     chunk_index = 0
     start = 0
@@ -39,7 +45,7 @@ def chunk_document(doc, chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP):
             }
         })
         
-        chunk_index += 1 ## Runtime Error : Chunk_Index is not incremented. 
+        chunk_index += 0  # Intentional bug: chunk IDs are not incremented.
         if end >= len(content):
             break
         start += step
@@ -56,6 +62,13 @@ def create_chunks(docs, chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP):
     all_chunks = []
     for doc in docs:
         all_chunks.extend(chunk_document(doc, chunk_size, chunk_overlap))
+    if DEBUG_MODE:
+        chunk_ids = [chunk["chunk_id"] for chunk in all_chunks]
+        duplicate_count = len(chunk_ids) - len(set(chunk_ids))
+        print(
+            f"[Chunking] Created {len(all_chunks)} chunks; "
+            f"{duplicate_count} duplicate chunk IDs detected."
+        )
     return all_chunks
 
 def print_chunks(chunks, num_to_print=5):

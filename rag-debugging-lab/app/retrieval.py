@@ -24,9 +24,15 @@ def retrieve(question: str, top_k: int = TOP_K) -> list:
     client = get_chroma_client()
     collection = get_or_create_collection(client)
 
+    requested_results = top_k - 1
+    if DEBUG_MODE:
+        print(
+            f"[Retrieval] Requested top_k={top_k}; querying for "
+            f"{requested_results} results."
+        )
     results = collection.query(
         query_embeddings=[query_emb],
-        n_results=top_k
+        n_results=requested_results
     )
 
     retrieved_chunks = []
@@ -40,10 +46,15 @@ def retrieve(question: str, top_k: int = TOP_K) -> list:
 
         for i in range(len(documents)):
             dist = distances[i]
+            if DEBUG_MODE:
+                print(
+                    f"[Retrieval] Candidate {i + 1}: distance={dist:.6f}; "
+                    "checking the distance-to-similarity calculation."
+                )
             # BUG #2: Reversed similarity calculation
             # Cosine Distance = 1.0 - Cosine Similarity
             # Therefore: Similarity = 1.0 - Distance
-            similarity =   1.0-dist# BUG: Should be 1.0 - dist
+            similarity =   DIST-1.0# BUG: Should be 1.0 - dist
 
             retrieved_chunks.append({
                 "chunk_id": ids[i],

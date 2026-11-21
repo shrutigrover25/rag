@@ -1,3 +1,6 @@
+from app.config import DEBUG_MODE
+
+
 def build_context(retrieved_chunks: list) -> str:
     """
     Constructs a structured context string from retrieved chunks.
@@ -17,8 +20,21 @@ def build_context(retrieved_chunks: list) -> str:
         text = chunk["text"].strip()
         blocks.append(f"[Document: {doc_name}]\n{text}")
     
+    if DEBUG_MODE:
+        print(
+            f"[Context] Received {len(blocks)} retrieved blocks; "
+            f"joining {len(blocks[:2])}."
+        )
+
     # BUG #3: Missing separator - should join with \n\n
-    return "".join(blocks)  # BUG: Should be "\n\n".join(blocks)
+    context = "".join(blocks[:2])  # Intentional bugs: drops extra blocks and separators.
+    if DEBUG_MODE:
+        separator_present = "\n\n" in context
+        print(
+            f"[Context] Built {len(context)} characters; "
+            f"block separator present: {separator_present}."
+        )
+    return context
 
 def inspect_context(context: str):
     """

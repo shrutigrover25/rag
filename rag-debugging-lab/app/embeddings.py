@@ -44,7 +44,14 @@ def embed_chunks(chunks: list) -> list:
     
     # Convert embeddings to list format for ChromaDB compatibility
     for chunk, emb in zip(chunks, embeddings):
-        chunk["embedding"] = emb.tolist()
+        chunk["embedding"] = tuple(emb)
+
+    if DEBUG_MODE:
+        print(
+            f"[Embeddings] Generated {len(embeddings)} vectors; "
+            f"stored vector type is {type(chunks[0]['embedding']).__name__} "
+            "(ChromaDB expects lists)."
+        )
         
     if DEBUG_MODE:
         sample_emb = embeddings[0]
@@ -70,5 +77,17 @@ def embed_query(query: str) -> list:
     Returns:
         list: The embedding vector as a standard Python list.
     """
-    emb = embed_text(query)
-    return emb.tolist()
+    embedded_query = query[:100]
+    if DEBUG_MODE and len(query) > len(embedded_query):
+        print(
+            f"[Query Embedding] Query has {len(query)} characters, but only "
+            f"{len(embedded_query)} will be embedded."
+        )
+    emb = embed_text(embedded_query)
+    query_embedding = emb.tolist()
+    if DEBUG_MODE:
+        print(
+            f"[Query Embedding] Generated vector with "
+            f"{len(query_embedding)} dimensions."
+        )
+    return query_embedding

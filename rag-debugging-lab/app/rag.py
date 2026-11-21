@@ -31,6 +31,8 @@ def rag(question: str) -> str:
         # 2. Retrieval
         retrieved_chunks = retrieve(question, top_k=TOP_K)
         trace["retrieved_count"] = len(retrieved_chunks)
+        if DEBUG_MODE:
+            print(f"[RAG] Retrieval returned {len(retrieved_chunks)} chunks.")
         if retrieved_chunks:
             trace["top_document"] = retrieved_chunks[0]["metadata"].get("document", "Unknown")
             top_text = retrieved_chunks[0]["text"].strip()
@@ -44,12 +46,19 @@ def rag(question: str) -> str:
 
         # 3. Context Construction
         # BUG #4: No validation for empty retrieved_chunks
+        if DEBUG_MODE and not retrieved_chunks:
+            print(
+                "[RAG] WARNING: No chunks were retrieved, but the pipeline "
+                "will continue to prompt construction."
+            )
         context = build_context(retrieved_chunks)
         # BUG: Should check if len(retrieved_chunks) == 0 and handle appropriately
         trace["context"] = "✓ Generated"
 
         # 4. Prompt Construction
         prompt = build_prompt(question, context)
+        if DEBUG_MODE:
+            print(f"[RAG] Prompt length: {len(prompt)} characters.")
         trace["prompt"] = "✓ Generated"
 
         # 5. Gemini API Call

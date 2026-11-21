@@ -82,51 +82,13 @@ pytest tests/test_rag.py::test_rag_empty_question_validation -v
 
 ## 🐛 Intentional Bugs for Debugging Practice
 
-The project includes several intentional bugs to practice debugging with AI. Here's what to look for:
+For the staged run order, console clues, and instructor fix key, see
+[`bugs.md`](bugs.md).
 
-### Bug #1: Similarity Calculation Error (retrieval.py)
-**Location:** `app/retrieval.py` line ~45
-**Issue:** The similarity calculation uses incorrect formula
-**Impact:** Similarity scores may be negative or incorrect
-
-### Bug #2: Wrong Chunk Order (retrieval.py)
-**Location:** `app/retrieval.py` line ~40
-**Issue:** Retrieved chunks are not sorted by relevance
-**Impact:** Less relevant documents returned first
-
-### Bug #3: Context Building Bug (context.py)
-**Location:** `app/context.py` line ~15
-**Issue:** Missing separator between context blocks
-**Impact:** Context blocks are concatenated without clear separation
-
-### Bug #4: Empty Context Handling (rag.py)
-**Location:** `app/rag.py` line ~35
-**Issue:** No validation for empty retrieved chunks
-**Impact:** RAG pipeline doesn't handle zero-result queries gracefully
-
-### Bug #5: API Key Validation (llm.py)
-**Location:** `app/llm.py` line ~15
-**Issue:** API key check is case-sensitive
-**Impact:** Valid keys might be rejected based on case
-
-## 🔍 Debugging Workflow
-
-1. **Identify the bug** by running:
-   ```bash
-   python main.py demo
-   ```
-   
-2. **Analyze debug traces** printed to console (DEBUG_MODE=True in .env)
-
-3. **Use GitHub Copilot** to:
-   - Ask "What's wrong with this output?"
-   - Request "Find the bug in retrieval.py"
-   - Use "Explain this error" for stack traces
-
-4. **Verify the fix** by running tests:
-   ```bash
-   pytest tests/ -v
-   ```
+The lab prints stage-level diagnostics while running. Start with
+`python main.py setup`, fix the first failure, and proceed through the
+checkpoints in `bugs.md`. Initialize the vector store before running retrieval,
+context, prompt, or demo checks.
 
 ## 📊 System Architecture
 

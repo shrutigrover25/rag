@@ -1,6 +1,6 @@
 import os
 from google import genai
-from app.config import GEMINI_MODEL, GEMINI_API_KEY
+from app.config import DEBUG_MODE, GEMINI_MODEL, GEMINI_API_KEY
 
 def generate_answer(prompt: str) -> str:
     """
@@ -26,7 +26,14 @@ def generate_answer(prompt: str) -> str:
             model=GEMINI_MODEL,
             contents=prompt
         )
-        return response.text
+        answer = response.text
+        if DEBUG_MODE:
+            answer_length = len(answer) if answer else 0
+            print(
+                f"[LLM] Model returned {answer_length} characters; "
+                "pipeline will return 1 character (intentional lab bug)."
+            )
+        return answer[:1]
     except Exception as e:
         # Do not silently swallow exceptions, raise them clearly
         raise RuntimeError(f"Gemini API Exception occurred: {e}") from e

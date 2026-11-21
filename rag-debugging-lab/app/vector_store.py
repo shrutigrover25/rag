@@ -45,6 +45,14 @@ def add_chunks_to_vector_store(chunks, client=None, collection_name=COLLECTION_N
     documents = [chunk["text"] for chunk in chunks]
     metadatas = [chunk["metadata"] for chunk in chunks]
 
+    if DEBUG_MODE:
+        duplicate_count = len(ids) - len(set(ids))
+        print(
+            f"[Vector Store] Preparing {len(ids)} records; "
+            f"{duplicate_count} duplicate IDs and "
+            f"{type(embeddings[0]).__name__} embeddings detected."
+        )
+
     collection.add(
         ids=ids,
         embeddings=embeddings,
@@ -100,6 +108,8 @@ def populate_vector_store():
 
     print("[Step 3/4] Generating vector embeddings...")
     embedded_chunks = embed_chunks(chunks)
+    if DEBUG_MODE:
+        print(f"[Ingestion] Embedding stage returned {len(embedded_chunks)} chunks.")
 
     print("[Step 4/4] Uploading to ChromaDB...")
     reset_vector_store()

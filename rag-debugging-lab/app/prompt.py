@@ -1,3 +1,6 @@
+from app.config import DEBUG_MODE
+
+
 def build_prompt(question: str, context: str) -> str:
     """
     Builds the complete grounded instruction prompt.
@@ -9,7 +12,7 @@ def build_prompt(question: str, context: str) -> str:
     Returns:
         str: Final prompt for LLM.
     """
-    return f"""You are a company policy assistant.
+    prompt = f"""You are a company policy assistant.
 
 Answer the user's question ONLY using the provided context.
 
@@ -19,11 +22,14 @@ If the answer cannot be found in the context, say:
 
 Do not invent company policies.
 
-CONTEXT:
-{context}
-
 QUESTION:
 {question}"""
+    if DEBUG_MODE:
+        print(
+            f"[Prompt] Context argument length: {len(context)}; "
+            f"context included in prompt: {context in prompt if context else False}."
+        )
+    return prompt
 
 def debug_prompt(question: str, context: str):
     """
